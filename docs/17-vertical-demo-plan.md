@@ -66,8 +66,7 @@ human-approval-gate thesis).
 - **Risk**: lowest technical risk of the three — the actual mechanics
   (tool-calling with an injectable/scripted planner, no real LLM key needed
   in the test sandbox) already exist and are proven in
-  `AgenticProduct`'s `demo/restock-agent` branch (§4.1 of
-  `docs/13-evaluation-harness.md`). This would be an *extension* of that
+  `AgenticProduct`'s `demo/restock-agent` branch. This would be an *extension* of that
   pattern with new tool-ordering/safety bug classes, not a from-scratch build.
 
 ## Recommendation

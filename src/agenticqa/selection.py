@@ -569,7 +569,7 @@ class RepoGraph:
     def extra_reach(self, path: str, spawn_only: bool = False) -> frozenset[str]:
         """Files a test can run through computed imports or started processes, which no import statement shows.
 
-        Assumption (stated in the paper): a module that is loaded by a computed name, or run in a started
+        Assumption: a module that is loaded by a computed name, or run in a started
         process, is named by a string literal in the dynamic file or in the test-side files that reach it,
         or begins with the literal prefix of the computed name. The entries found this way, and everything
         they import, are reached at file level."""
@@ -1162,7 +1162,7 @@ class CoverageMap:
 
     @classmethod
     def from_json(cls, data: dict) -> "CoverageMap":
-        """A stored recording, as written by `shadow-record` (tests listed once, bodies by index)."""
+        """A stored recording (tests listed once, bodies by index)."""
         tests = data["tests"]
         by_body = {(f, o, n): {tests[i] for i in ids} for f, o, n, ids in data["bodies"]}
         return cls(by_body, set(data["files"]), {tuple(k) for k in data["outside"]})

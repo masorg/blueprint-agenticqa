@@ -1,8 +1,8 @@
 # Running GATE in shadow mode on real repositories
 
 Shadow mode runs GATE on every pull request but posts nothing: no status, no comment. Each decision is
-appended to a log. After two weeks or more, `agenticqa shadow-compare` joins the log with each repository's
-own CI result for the same commit, which shows how the gate compares with the project's existing CI.
+appended to a log. After two weeks or more, compare the log with each repository's own CI result for the
+same commit to see how the gate compares with the project's existing CI.
 
 ## Settings (environment, prefix `AGENTICQA_`)
 
@@ -22,7 +22,6 @@ own CI result for the same commit, which shows how the gate compares with the pr
    statuses. Shadow mode needs no write access; advisory mode needs commit-status write.
 3. Deploy the app on Cloudera AI with the settings above (`deploy/cml/` has the application definition).
 4. Leave it running. The log records the verdict, the selection, the layers and the timings, never code.
-5. Run `agenticqa shadow-compare --log <path>` with a token that can read checks, and commit the report.
-
-The comparison reports, per pull request: GATE's verdict, the project's CI result, the share of tests GATE
-would have run, and whether GATE sent the change to a person because no test reaches it.
+5. Compare the log with each repository's CI result for the same commits. Per pull request, the log gives
+   GATE's verdict, the selection, and the share of tests it would have run, including whether GATE sent the
+   change to a person because no test reaches it.

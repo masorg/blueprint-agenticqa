@@ -153,8 +153,7 @@ async def test_no_routing_treats_every_layer_as_applicable():
 
 # ---- _bucket_with_fallback ---------------------------------------------------
 #
-# Real bug found by the eval harness's first live-LLM run (2026-09-23,
-# docs/13-evaluation-harness.md): a test classified into a layer this run
+# Real bug found by a first live-LLM run (2026-09-23): a test classified into a layer this run
 # doesn't route to (e.g. `trajectory` on a `plain_service`) was silently
 # dropped -- by_layer[layer] existed, but `_plan` never included it in any
 # LayerPlan.tests because the destination layer itself was inapplicable. It

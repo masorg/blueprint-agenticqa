@@ -16,8 +16,7 @@ Demo bug toggles
 ----------------
 Three independent env-var toggles inject three DIFFERENT classes of bug, each
 one structurally catchable by a different pyramid layer only -- see
-``bug_variant.py`` for the full writeup used by the evaluation harness
-(``agenticqa.eval.corpus``):
+``bug_variant.py`` for the full writeup:
 
 * ``INVENTORY_ORDERS_BUG=1`` -- off-by-one in the stock check (``<`` -> ``<=``).
   Caught by unit + property (both exercise a single order against known/random

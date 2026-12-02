@@ -25,8 +25,7 @@ To reproduce without editing code, run the suite with ``INVENTORY_ORDERS_BUG=1``
 (see ``app.py``). In a real PR the change would arrive as the diff above.
 
 
-Two more toggles, added for the evaluation harness's benchmark corpus
-(``agenticqa.eval.corpus``) so the pyramid's "different bug classes get caught
+Two more toggles, so the pyramid's "different bug classes get caught
 by different layers" claim has more than one data point:
 
 INVENTORY_ORDERS_BUG_PROPERTY=1 -- stale-bound stock check

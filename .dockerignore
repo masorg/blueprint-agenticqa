@@ -1,7 +1,6 @@
 .git
 .env
 .venv
-eval/reports
 docs
 tests
 demo

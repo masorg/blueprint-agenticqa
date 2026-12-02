@@ -14,8 +14,6 @@ venv/
 
 # Agentic QA runtime state
 data/
-# ...but the evaluation's pinned sample manifests are evidence and must be tracked
-!eval/data/
 *.db
 *.db-wal
 *.db-shm

@@ -2,8 +2,7 @@
 
 Each toggle injects a DIFFERENT bug class, chosen so that exactly one pyramid
 layer can see it and the other four cannot, by construction rather than by an
-unlucky choice of inputs. The evaluation harness (``agenticqa.eval.corpus``,
-tier ``AGENTIC_CORPUS``) runs them as scenarios; with ground-truth routing the
+unlucky choice of inputs. Run as scenarios with ground-truth routing, the
 layer catch matrix is a clean diagonal:
 
                               unit  property  trajectory  llm_judge  adversarial

@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     # Policy: trust that a computed import never loads a changed project file. Off (safe) by default; turning it
     # on saves more tests on projects that load modules dynamically, and is unsound if the trust is wrong.
     selection_trust_dynamic: bool = False
-    # Policy: a stored coverage recording (JSON written by `shadow-record`) for the coverage-based core. Unset, or
+    # Policy: a stored coverage recording (JSON: tests listed once, bodies by index) for the coverage-based core. Unset, or
     # unreadable, means the static core. Code added after the recording is unreached and goes to a person.
     selection_coverage_map: str | None = None
 

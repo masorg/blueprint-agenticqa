@@ -2,8 +2,7 @@
 onto a call that itself produced none (raised, or the SDK reported no usage).
 
 Real bug found by /code-review (2026-09-24): `last_usage` was only ever SET
-on a successful path and never reset, so `eval/metrics.py`'s cost/latency
-aggregation could attribute a prior successful call's tokens to a later
+on a successful path and never reset, so cost/latency aggregation could attribute a prior successful call's tokens to a later
 failed one that fell back to the heuristic path.
 """
 

@@ -124,7 +124,6 @@ A pull request arrives over a GitHub webhook. The app checks out the change, sel
 | `deploy/` | Deployment configs |
 | `deploy/cml/` | Shell entry point for a non-CAI process that must bind `CDSW_APP_PORT` |
 | `deploy/github-integration/` | Per-repository GitHub Actions templates, for private or VPC deploys |
-| `deploy/sandbox/` | Dockerfile for the throwaway container the field study runs third-party tests in |
 | `Makefile` | Local shortcuts: setup, run, test, demos |
 | `CLAUDE.md`, `.cursor/rules/` | Repository rules for AI assistants (git identity, Python version) |
 | `app.py` | Cloudera AI application entry point. Select this as the Application script. |
@@ -132,7 +131,6 @@ A pull request arrives over a GitHub webhook. The app checks out the change, sel
 | `demo/` | Systems under test used by the local demo and evaluation corpus |
 | `docs/` | Deploy guide, webhook setup, and demo script |
 | `tests/` | Tests for Agentic QA itself |
-| `eval/` | Evaluation reports |
 
 ## Prerequisites
 
