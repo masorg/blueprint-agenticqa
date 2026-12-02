@@ -35,6 +35,10 @@ def verify_signature(secret: str, body: bytes, header: str) -> bool:
 class GitHubService:
     def __init__(self, client: GitHubClient, settings: Settings) -> None:
         self.client = client
+        self.reconfigure(settings)
+
+    def reconfigure(self, settings: Settings) -> None:
+        """Re-read the posting mode and status context (after the dashboard changes them)."""
         self._mode = (settings.github_mode or "enforce").lower()
         self._context = settings.github_status_context + (" (advisory)" if self._mode == "advisory" else "")
         self._base = (settings.public_base_url or "").rstrip("/")

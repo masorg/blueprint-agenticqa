@@ -468,6 +468,32 @@ select.input { appearance: auto; }
 .choice.sel span { color: var(--text-2); }
 .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 
+/* ───────── connect GitHub modal ───────── */
+.modal.wide { max-width: 580px; max-height: 90vh; overflow-y: auto; }
+textarea.input { resize: vertical; font-family: inherit; }
+.gh-pem { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.gh-h { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin: 22px 0 10px; border-top: 1px solid var(--border); padding-top: 16px; }
+.gh-help { margin: 6px 0 0; line-height: 1.45; }
+.gh-copy { display: flex; gap: 8px; }
+.gh-copy .input { flex: 1; min-width: 0; }
+.gh-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.gh-chip { border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-2); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+.gh-chip:hover { border-color: var(--accent); color: var(--accent); }
+.gh-banner { border-radius: var(--radius-sm); padding: 9px 12px; font-size: 12.5px; margin: 0 0 14px; line-height: 1.45; }
+.gh-banner.warn { background: var(--warn-soft); color: var(--warn); }
+.gh-banner.err { background: var(--bad-soft); color: var(--bad); }
+.gh-banner.ok { background: var(--ok-soft); color: var(--ok); }
+.gh-result { margin-top: 4px; }
+.gh-line { display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; padding: 6px 0; border-top: 1px solid var(--border); }
+.gh-line.ok b { color: var(--ok); }
+.gh-line.bad b { color: var(--bad); }
+.gh-line span { color: var(--text-3); }
+.gh-foot { align-items: center; }
+.gh-spacer { flex: 1; }
+.btn.danger { color: var(--bad); border-color: transparent; }
+.btn.danger:hover { background: var(--bad-soft); }
+.kv-off { color: var(--text-3); font-weight: 500; }
+
 /* ───────── responsive ───────── */
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }

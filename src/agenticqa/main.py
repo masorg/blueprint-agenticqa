@@ -19,6 +19,7 @@ from .api import (
     routes_approval,
     routes_config,
     routes_github,
+    routes_github_config,
     routes_health,
     routes_runs,
     routes_stream,
@@ -142,6 +143,7 @@ def create_app() -> FastAPI:
     app.include_router(routes_config.router)
     app.include_router(routes_approval.router)
     app.include_router(routes_github.router)
+    app.include_router(routes_github_config.router)
 
     # Always revalidate the SPA shell and its assets so a browser can never run
     # a stale build of the dashboard (ETag/Last-Modified still yield cheap 304s).

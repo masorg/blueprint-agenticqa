@@ -46,11 +46,25 @@ class GitHubClient:
         api_url: str = "https://api.github.com",
         timeout: float = 15.0,
     ) -> None:
+        self._timeout = timeout
+        self.reconfigure(token, app_auth=app_auth, api_url=api_url)
+
+    def reconfigure(
+        self, token: str = "", *, app_auth: GitHubAppAuth | None = None,
+        api_url: str = "https://api.github.com",
+    ) -> None:
+        """Swap credentials in place (the dashboard's Connect GitHub flow). The engine and
+        pipeline hold this object, so mutating it applies to every later call."""
         self._token = token
         self._app_auth = app_auth
         self._api = api_url.rstrip("/")
-        self._timeout = timeout
         self.enabled = bool(token) or bool(app_auth and app_auth.enabled)
+
+    async def installation_for(self, repo_full: str) -> int | None:
+        """App mode: the installation id for a repo (None in PAT mode or when not installed)."""
+        if self._app_auth and self._app_auth.enabled:
+            return await self._app_auth.installation_id_for_repo(repo_full)
+        return None
 
     async def _token_for(self, installation_id: int | None) -> str:
         """Resolve the auth token for a call: installation token, else PAT, else ''."""
@@ -145,6 +159,7 @@ class GitHubClient:
 
     async def get_pull(self, repo_full: str, number: int, *, installation_id: int | None = None) -> dict | None:
         """Fetch one pull request (for UI-triggered reviews). None on failure."""
+        installation_id = installation_id or await self.installation_for(repo_full)
         token = await self._token_for(installation_id)
         if not (token and repo_full and number):
             return None
@@ -152,6 +167,7 @@ class GitHubClient:
 
     async def list_open_pulls(self, repo_full: str, *, installation_id: int | None = None) -> list[dict]:
         """List open PRs (newest first) for the review picker. [] on failure."""
+        installation_id = installation_id or await self.installation_for(repo_full)
         token = await self._token_for(installation_id)
         if not (token and repo_full):
             return []

@@ -34,6 +34,13 @@ never bound by a webhook's response window. Approval comments are HMAC-verified
 and the commenter's write access is checked against the API — comment text is
 never trusted for authorization.
 
+> **Prefer a form to env vars?** Click **GitHub** in the dashboard's sidebar footer. The *Connect GitHub*
+> modal sets the token or App, the webhook secret (with a generator), the org/enterprise allowlist, the
+> repos offered for review and the posting mode, then tests the connection. It applies live and keeps the
+> values in memory only, so use the env vars below for settings that must survive a restart. Writes require
+> the `X-API-Key` header when `AGENTICQA_APP_API_KEY` is set (the modal asks for it).
+> The same operations are available at `GET/POST/DELETE /api/v1/config/github` and `POST /api/v1/config/github/test`.
+
 ## 1. Create a bot identity + token
 
 Use a **machine user** (a dedicated GitHub account added to the org) or a

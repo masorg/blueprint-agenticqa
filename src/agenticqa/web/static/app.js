@@ -41,6 +41,20 @@ function app() {
     llmSaving: false,
     llmForm: { provider: "openai", model: "", base_url: "", api_key: "" },
     llmVendors: [],
+    // Connect GitHub modal. Secret fields are write-only: the server only says whether one is set.
+    ghModal: false,
+    ghSaving: false,
+    ghTesting: false,
+    ghState: null,
+    ghResult: null,
+    ghError: "",
+    ghNotice: "",
+    ghSecretShown: false,
+    ghAdminKey: "",
+    ghForm: {
+      auth_method: "pat", token: "", app_id: "", app_private_key: "", webhook_secret: "",
+      api_url: "", mode: "enforce", orgs: "", enterprises: "", repos: "",
+    },
     nav: [
       { id: "overview", label: "Overview", icon: "grid" },
       { id: "pulls", label: "Pull Requests", icon: "git" },
@@ -124,6 +138,7 @@ function app() {
           : "Heuristic";
         this.githubLabel = { app: "GitHub App", pat: "Bot token", disabled: "Not connected" }[m.github.mode] || m.github.mode;
         this.githubReady = m.github.mode !== "disabled";
+        if (!this.githubReady && this.reviewMode === "github") this.reviewMode = "demo";
         this.ghRepos = m.github.review_repos || [];
         if (this.ghRepos.length && !this.ghRepo) this.ghRepo = this.ghRepos[0];
       } catch (_) {}
@@ -163,6 +178,102 @@ function app() {
       } finally {
         this.llmSaving = false;
       }
+    },
+
+    // ---- connect GitHub ----
+    _splitList(v) { return (v || "").split(/[\s,]+/).map((x) => x.trim()).filter(Boolean); },
+    _ghHeaders() {
+      const h = { "Content-Type": "application/json" };
+      if (this.ghAdminKey) h["X-API-Key"] = this.ghAdminKey;
+      return h;
+    },
+    async _ghCall(method, path, body) {
+      const res = await fetch("/api/v1/config/github" + path, {
+        method, headers: this._ghHeaders(), body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) throw new Error("The admin API key is missing or wrong.");
+      if (!res.ok) throw new Error(data.detail || "request failed");
+      return data;
+    },
+    _ghFill(st) {
+      this.ghState = st;
+      this.ghForm = {
+        auth_method: st.auth_method === "app" ? "app" : "pat",
+        token: "", app_id: st.app_id || "", app_private_key: "", webhook_secret: "",
+        api_url: st.api_url && st.api_url !== "https://api.github.com" ? st.api_url : "",
+        mode: st.mode || "enforce",
+        orgs: (st.allowed_orgs || []).join(", "),
+        enterprises: (st.allowed_enterprises || []).join(", "),
+        repos: (st.review_repos || []).join("\n"),
+      };
+      this.ghSecretShown = false;
+    },
+    async openGithubModal() {
+      this.ghResult = null; this.ghError = ""; this.ghNotice = "";
+      try { this.ghAdminKey = sessionStorage.getItem("aqa-admin-key") || ""; } catch (_) {}
+      try { this._ghFill(await (await fetch("/api/v1/config/github")).json()); }
+      catch (e) { this.ghError = "Could not load the GitHub settings."; }
+      this.ghModal = true;
+    },
+    get ghConnected() { return !!this.ghState && this.ghState.auth_method !== "disabled"; },
+    get ghWebhookUrl() {
+      const base = (this.ghState && this.ghState.public_base_url) || window.location.origin;
+      return base + "/api/v1/github/webhook";
+    },
+    _ghPayload() {
+      const f = this.ghForm;
+      return {
+        auth_method: f.auth_method, token: f.token, app_id: f.app_id, app_private_key: f.app_private_key,
+        webhook_secret: f.webhook_secret, api_url: f.api_url, mode: f.mode,
+        allowed_orgs: this._splitList(f.orgs), allowed_enterprises: this._splitList(f.enterprises),
+        review_repos: this._splitList(f.repos),
+      };
+    },
+    async saveGithub() {
+      this.ghSaving = true; this.ghError = ""; this.ghNotice = ""; this.ghResult = null;
+      try {
+        try { sessionStorage.setItem("aqa-admin-key", this.ghAdminKey); } catch (_) {}
+        const data = await this._ghCall("POST", "", this._ghPayload());
+        this._ghFill(data.current);
+        await this.loadMeta();
+        this.ghNotice = "Saved. Checking the connection…";
+        await this.testGithub();
+        this.ghNotice = "Saved. Applied immediately; held in memory until the app restarts.";
+      } catch (e) {
+        this.ghError = e.message;
+      } finally {
+        this.ghSaving = false;
+      }
+    },
+    async testGithub() {
+      this.ghTesting = true; this.ghError = "";
+      try { this.ghResult = await this._ghCall("POST", "/test"); }
+      catch (e) { this.ghError = e.message; }
+      finally { this.ghTesting = false; }
+    },
+    async disconnectGithub() {
+      if (!confirm("Disconnect GitHub? The token, App key and webhook secret are removed, and incoming webhooks are refused until you connect again.")) return;
+      this.ghError = ""; this.ghNotice = "";
+      try {
+        const data = await this._ghCall("DELETE", "");
+        this._ghFill(data.current); this.ghResult = null;
+        await this.loadMeta();
+        this.ghNotice = "Disconnected.";
+      } catch (e) { this.ghError = e.message; }
+    },
+    genWebhookSecret() {
+      const b = new Uint8Array(24); crypto.getRandomValues(b);
+      this.ghForm.webhook_secret = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+      this.ghSecretShown = true;
+    },
+    async copyText(t) {
+      try { await navigator.clipboard.writeText(t); this.ghNotice = "Copied."; } catch (_) { this.ghNotice = "Copy failed. Select the text and copy it."; }
+    },
+    addOrg(login) {
+      const cur = this._splitList(this.ghForm.orgs);
+      if (!cur.map((x) => x.toLowerCase()).includes(login.toLowerCase())) cur.push(login);
+      this.ghForm.orgs = cur.join(", ");
     },
     refresh() { this.loadStats(); this.loadRuns(); },
 

@@ -74,6 +74,41 @@ class GitHubAppAuth:
         self.enabled = bool(self._app_id and self._pem)
         # installation_id -> (token, expires_at_epoch)
         self._cache: dict[int, tuple[str, float]] = {}
+        # "owner/name" -> installation id (an App installation rarely moves)
+        self._repo_installations: dict[str, int] = {}
+
+    @property
+    def app_id(self) -> str:
+        return self._app_id
+
+    def app_jwt(self) -> str:
+        """A fresh App-level JWT (for /app endpoints). Raises if the key is not a valid RSA PEM."""
+        return self._app_jwt()
+
+    async def installation_id_for_repo(self, repo_full: str) -> int | None:
+        """The installation that covers ``owner/name`` (None if the App is not installed there)."""
+        if not (self.enabled and repo_full):
+            return None
+        if repo_full in self._repo_installations:
+            return self._repo_installations[repo_full]
+        headers = {
+            "Authorization": f"Bearer {self._app_jwt()}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+        try:
+            async with httpx.AsyncClient(timeout=self._timeout) as c:
+                r = await c.get(f"{self._api}/repos/{repo_full}/installation", headers=headers)
+            if r.status_code < 300:
+                inst = r.json().get("id")
+                if inst:
+                    self._repo_installations[repo_full] = int(inst)
+                    return int(inst)
+            else:
+                log.warning("installation lookup %s -> HTTP %s", repo_full, r.status_code)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("installation lookup failed for %s: %s", repo_full, exc)
+        return None
 
     def _app_jwt(self) -> str:
         now = int(time.time())

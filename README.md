@@ -52,6 +52,7 @@ Pull requests from people and coding agents arrive faster than a full test suite
 - Five-layer testing pyramid. Trajectory and LLM-as-judge apply only when the system under test is itself an agent.
 - Deterministic verdict. Models can suggest tests and write the triage report. They cannot flip a failure or missing evidence into an approval.
 - GitHub-native gate. One organization webhook covers current and future repositories. The app posts the `agentic-qa/review` status, and a reviewer with write access comments `/approve` or `/reject`.
+- Connect GitHub from the dashboard. A bot token or a GitHub App, the webhook secret, the org allowlist, and the repos to review are set in a form and applied live, with a connection test. Settings are held in memory; env vars make them durable.
 - Runs without a model key. Routing, classification, and triage fall back to heuristics. GitHub statuses are skipped, and logged, when no token is set.
 - Cloudera AI application. One Python process, bound to `CDSW_APP_PORT`, with optional calls to Cloudera AI Inference.
 
@@ -74,7 +75,7 @@ Shortcut for the same steps: `make setup`, then `make run` (dashboard on port 80
 
 To run this project's own tests, install the dev extra (`.venv/bin/pip install -e '.[dev]'`) and run `.venv/bin/pytest`.
 
-Open http://127.0.0.1:8000. The dashboard loads sample runs. `stub` keeps triage on this machine. To use a real model, copy [`.env.example`](.env.example) to `.env` and set `AGENTICQA_LLM_PROVIDER` to `openai`, `mistral`, or `cloudera`.
+Open http://127.0.0.1:8000. The dashboard loads sample runs. To gate real pull requests, click **GitHub** in the sidebar footer and fill in the Connect GitHub form: credentials, the organization webhook URL and secret, and which orgs and repos to act on. Set `AGENTICQA_APP_API_KEY` first if the app is reachable by anyone else, because the form changes who the app trusts. `stub` keeps triage on this machine. To use a real model, copy [`.env.example`](.env.example) to `.env` and set `AGENTICQA_LLM_PROVIDER` to `openai`, `mistral`, or `cloudera`.
 
 `conda env create -f environment.yml` is an alternative. It creates an `agenticqa` environment on Python 3.12. Then run the same `agenticqa serve` command with that environment's Python.
 

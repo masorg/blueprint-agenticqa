@@ -198,10 +198,12 @@ async def review_pr(
     owner, name = req.repo.split("/", 1)
     head = pr.get("head") or {}
     clone_url = ((head.get("repo") or {}).get("clone_url")) or f"https://github.com/{req.repo}.git"
+    installation_id = await github.client.installation_for(req.repo)  # App mode only; None for a token
     run = await _submit_pr_run(
         engine, github, owner=owner, name=name, clone_url=clone_url,
         number=req.number, title=pr.get("title", ""), body=pr.get("body") or "",
         head_sha=head.get("sha"), base_sha=(pr.get("base") or {}).get("sha"),
+        installation_id=installation_id,
     )
     log.info("github review (UI) -> run %s (%s#%s)", run.id, req.repo, req.number)
     return {"ok": True, "run_id": run.id, "state": run.state.value, "pr": req.number}

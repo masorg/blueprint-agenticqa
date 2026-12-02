@@ -42,7 +42,12 @@
             <b x-text="providerLabel"></b><span class="kv-cog" x-html="icons.cog"></span>
           </button>
         </div>
-        <div class="kv" x-show="githubLabel"><span>GitHub</span><b x-text="githubLabel"></b></div>
+        <div class="kv">
+          <span>GitHub</span>
+          <button class="kv-model" @click="openGithubModal()" title="Connect GitHub">
+            <b x-text="githubLabel || 'Not connected'" :class="{ 'kv-off': !githubReady }"></b><span class="kv-cog" x-html="icons.cog"></span>
+          </button>
+        </div>
         <div class="kv"><span>Runs</span><b x-text="stats.total"></b></div>
         <div class="powered">
           <img src="/static/cloudera-logo.png" alt="Cloudera" class="cloudera-logo-img" />
@@ -371,6 +376,144 @@
           <button class="btn ghost" @click="llmModal = false">Cancel</button>
           <button class="btn primary" @click="saveLlm()" :disabled="llmSaving">
             <span x-text="llmSaving ? 'Applying…' : 'Apply'"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────── Connect GitHub modal ───────────────────────── -->
+    <div class="modal-backdrop" x-show="ghModal" x-transition.opacity @click.self="ghModal = false" style="display:none">
+      <div class="modal wide" x-show="ghModal" x-transition>
+        <div class="modal-head">
+          <h2>Connect GitHub</h2>
+          <button class="icon-btn" @click="ghModal = false" x-html="icons.close"></button>
+        </div>
+        <p class="modal-note">
+          Lets Agentic QA post the <code>agentic-qa/review</code> status and comments, clone pull requests, and
+          receive your organization's webhook. Secrets are write-only and held in memory only; for durable config
+          across restarts use the <code>AGENTICQA_GITHUB_*</code> env vars.
+        </p>
+
+        <div class="gh-banner warn" x-show="ghState && !ghState.locked">
+          No admin API key is set, so anyone who can reach this app can change these settings.
+          Set <code>AGENTICQA_APP_API_KEY</code> before exposing it.
+        </div>
+        <div class="field" x-show="ghState && ghState.locked">
+          <label>Admin API key <span class="fhint">the value of AGENTICQA_APP_API_KEY</span></label>
+          <input class="input" type="password" x-model="ghAdminKey" placeholder="X-API-Key" autocomplete="off" />
+        </div>
+
+        <h3 class="gh-h">1 · Credentials</h3>
+        <div class="seg-row">
+          <button class="seg2" :class="{on: ghForm.auth_method === 'pat'}" @click="ghForm.auth_method = 'pat'">Bot token</button>
+          <button class="seg2" :class="{on: ghForm.auth_method === 'app'}" @click="ghForm.auth_method = 'app'">GitHub App</button>
+        </div>
+        <template x-if="ghForm.auth_method === 'pat'">
+          <div class="field">
+            <label>Token <span class="fhint" x-text="ghState && ghState.has_token ? 'saved, leave blank to keep' : 'machine-user or fine-grained PAT'"></span></label>
+            <input class="input" type="password" x-model="ghForm.token" placeholder="ghp_… / github_pat_…" autocomplete="off" />
+            <p class="fhint gh-help">Needs Contents: read, Commit statuses: read &amp; write, Pull requests and Issues: read &amp; write.</p>
+          </div>
+        </template>
+        <template x-if="ghForm.auth_method === 'app'">
+          <div>
+            <div class="field">
+              <label>App ID</label>
+              <input class="input" type="text" x-model="ghForm.app_id" placeholder="123456" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label>Private key <span class="fhint" x-text="ghState && ghState.has_app_key ? 'saved, leave blank to keep' : 'paste the .pem'"></span></label>
+              <textarea class="input gh-pem" rows="4" x-model="ghForm.app_private_key" placeholder="-----BEGIN RSA PRIVATE KEY-----" autocomplete="off" spellcheck="false"></textarea>
+              <p class="fhint gh-help">Install the App on the organization. Permissions are listed in docs/10-github-app-integration.md.</p>
+            </div>
+          </div>
+        </template>
+        <div class="field">
+          <label>API URL <span class="fhint">blank = api.github.com. GitHub Enterprise Server: https://host/api/v3</span></label>
+          <input class="input" type="text" x-model="ghForm.api_url" placeholder="https://api.github.com" />
+        </div>
+
+        <h3 class="gh-h">2 · Organization webhook</h3>
+        <p class="fhint gh-help" style="margin:0 0 14px">
+          On GitHub: Organization → Settings → Webhooks → Add webhook. Content type <code>application/json</code>,
+          events <b>Pull requests</b> and <b>Issue comments</b>. One webhook covers every current and future repo.
+          The URL must be reachable from GitHub.
+        </p>
+        <div class="field">
+          <label>Payload URL</label>
+          <div class="gh-copy">
+            <input class="input" type="text" :value="ghWebhookUrl" readonly @focus="$event.target.select()" />
+            <button class="btn" @click="copyText(ghWebhookUrl)">Copy</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Secret <span class="fhint" x-text="ghState && ghState.has_webhook_secret ? 'saved, leave blank to keep' : 'required to accept webhooks'"></span></label>
+          <div class="gh-copy">
+            <input class="input" :type="ghSecretShown ? 'text' : 'password'" x-model="ghForm.webhook_secret" placeholder="min. 8 characters" autocomplete="off" />
+            <button class="btn" @click="genWebhookSecret()">Generate</button>
+            <button class="btn" x-show="ghSecretShown && ghForm.webhook_secret" @click="copyText(ghForm.webhook_secret)">Copy</button>
+          </div>
+          <p class="fhint gh-help" x-show="ghSecretShown">Paste this same value into the webhook's Secret field on GitHub. It is not shown again after you save.</p>
+        </div>
+
+        <h3 class="gh-h">3 · Scope</h3>
+        <div class="field">
+          <label>Allowed organizations <span class="fhint">events from other orgs are ignored. Blank = any org</span></label>
+          <input class="input" type="text" x-model="ghForm.orgs" placeholder="acme, acme-labs" />
+          <div class="gh-chips" x-show="ghResult && ghResult.orgs && ghResult.orgs.length">
+            <span class="fhint">Visible to these credentials:</span>
+            <template x-for="o in (ghResult ? ghResult.orgs : [])" :key="o">
+              <button class="gh-chip" @click="addOrg(o)" x-text="'+ ' + o"></button>
+            </template>
+          </div>
+        </div>
+        <div class="field">
+          <label>Allowed enterprises <span class="fhint">optional</span></label>
+          <input class="input" type="text" x-model="ghForm.enterprises" placeholder="acme-inc" />
+        </div>
+        <div class="field">
+          <label>Repositories to offer for review <span class="fhint">owner/name, one per line or comma-separated</span></label>
+          <textarea class="input" rows="3" x-model="ghForm.repos" placeholder="acme/payments-api&#10;acme/support-agent" spellcheck="false"></textarea>
+        </div>
+        <div class="field">
+          <label>Posting mode</label>
+          <select class="input" x-model="ghForm.mode">
+            <option value="enforce">Enforce: status and comments (can block the merge)</option>
+            <option value="advisory">Advisory: separate status, no comments, never required</option>
+            <option value="shadow">Shadow: post nothing, log decisions only</option>
+          </select>
+        </div>
+
+        <div class="gh-banner err" x-show="ghError" x-text="ghError"></div>
+        <div class="gh-banner ok" x-show="ghNotice && !ghError" x-text="ghNotice"></div>
+        <div class="gh-result" x-show="ghResult">
+          <template x-if="ghResult">
+            <div>
+              <div class="gh-line" :class="ghResult.identity ? 'ok' : 'bad'">
+                <b x-text="ghResult.identity ? 'Connected as ' + ghResult.identity : 'Could not verify the connection'"></b>
+                <span x-text="ghResult.detail" x-show="ghResult.detail"></span>
+              </div>
+              <template x-for="r in ghResult.repos" :key="r.repo">
+                <div class="gh-line" :class="r.ok ? 'ok' : 'bad'">
+                  <b x-text="(r.ok ? '✓ ' : '✗ ') + r.repo"></b><span x-text="r.detail" x-show="r.detail"></span>
+                </div>
+              </template>
+              <div class="gh-line" :class="ghResult.webhook_secret_set ? 'ok' : 'bad'">
+                <b x-text="ghResult.webhook_secret_set ? '✓ Webhook secret set' : '✗ No webhook secret'"></b>
+                <span x-show="!ghResult.webhook_secret_set">Webhooks are refused until one is set.</span>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <div class="modal-foot gh-foot">
+          <button class="btn ghost danger" x-show="ghConnected" @click="disconnectGithub()">Disconnect</button>
+          <span class="gh-spacer"></span>
+          <button class="btn" x-show="ghConnected" @click="testGithub()" :disabled="ghTesting || ghSaving">
+            <span x-text="ghTesting ? 'Testing…' : 'Test connection'"></span>
+          </button>
+          <button class="btn primary" @click="saveGithub()" :disabled="ghSaving">
+            <span x-text="ghSaving ? 'Saving…' : 'Save'"></span>
           </button>
         </div>
       </div>
