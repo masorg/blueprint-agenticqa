@@ -32,8 +32,3 @@ workspaces/
 .idea/
 .vscode/
 
-# LaTeX build products (main.tex and main.pdf are kept)
-docs/paper/ieee/*.aux
-docs/paper/ieee/*.log
-docs/paper/ieee/*.xdv
-docs/paper/ieee/*.out

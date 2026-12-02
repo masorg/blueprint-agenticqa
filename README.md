@@ -130,7 +130,7 @@ A pull request arrives over a GitHub webhook. The app checks out the change, sel
 | `app.py` | Cloudera AI application entry point. Select this as the Application script. |
 | `src/agenticqa/` | Application package: API, orchestrator, runners, GitHub, dashboard |
 | `demo/` | Systems under test used by the local demo and evaluation corpus |
-| `docs/` | Deploy guide, webhook setup, demo script, and the paper |
+| `docs/` | Deploy guide, webhook setup, and demo script |
 | `tests/` | Tests for Agentic QA itself |
 | `eval/` | Evaluation reports |
 

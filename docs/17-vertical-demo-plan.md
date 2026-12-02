@@ -74,9 +74,8 @@ human-approval-gate thesis).
 
 **Option C.** It's the strongest narrative fit (leans into the differentiator
 instead of diluting it), the lowest technical risk (extends a pattern already
-built and validated), and it directly deepens the paper's evaluation corpus
-at the same time — a bug in an *escalation* tool call that skips required
-approval is a natural adversarial-layer scenario for the real-PR corpus too.
+built and validated), and a bug in an *escalation* tool call that skips required
+approval is a natural adversarial-layer scenario.
 Option A is a reasonable second scenario later if the pitch lands and a
 customer specifically wants a data-pipeline flavor; Option B needs real
 domain-expert input before it's safe to build, not just engineering time.

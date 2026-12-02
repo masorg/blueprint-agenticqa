@@ -2,7 +2,7 @@
 
 Shadow mode runs GATE on every pull request but posts nothing: no status, no comment. Each decision is
 appended to a log. After two weeks or more, `agenticqa shadow-compare` joins the log with each repository's
-own CI result for the same commit, which is the evidence the paper needs.
+own CI result for the same commit, which shows how the gate compares with the project's existing CI.
 
 ## Settings (environment, prefix `AGENTICQA_`)
 

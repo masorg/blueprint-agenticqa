@@ -4,8 +4,7 @@ Agentic QA has run as an actual Cloudera CAI Application, gated a real GitHub
 pull request end-to-end (webhook → run → commit status → `/approve` comment
 → status flip, read back from the live GitHub API), and been deployed and
 redeployed across more than one session. This document collects the
-non-obvious failures encountered along the way — the kind of detail an
-industry-track paper's "lessons from production" section wants, and that a
+non-obvious failures encountered along the way — the kind of detail a
 platform-engineering audience recognizes immediately because they've hit
 adjacent versions of the same class of bug.
 
@@ -133,7 +132,7 @@ Application's public URL stopped resolving entirely (DNS failure, not an
 HTTP error) — while everything else about the deployment (the GitHub org,
 the demo repository, open PRs) remained untouched and reachable.
 
-**Why it matters for a paper or a customer demo:** a "fully validated
+**Why it matters for a customer demo:** a "fully validated
 end-to-end" claim has an implicit timestamp. Managed platform infrastructure
 that auto-suspends idle applications means that claim needs periodic
 re-verification, not one-time proof — and the failure mode (DNS resolution
@@ -143,7 +142,7 @@ than the deployment itself.
 
 **Generalizable lesson:** any "live demo" or production claim built on
 managed, potentially-auto-suspended infrastructure should be re-verified
-immediately before it is relied on (a demo, a paper submission, a customer
+immediately before it is relied on (a demo, a customer
 call), not assumed durable from a prior session — and the re-verification
 step itself (a plain reachability check) is cheap enough that it should be
 routine, not exceptional.
