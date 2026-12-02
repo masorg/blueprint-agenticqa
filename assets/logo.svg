@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" role="img" aria-label="Agentic QA">
+  <title>Agentic QA</title>
+  <g transform="translate(40 20)">
+    <!-- Five-layer testing pyramid: unit, property, trajectory, LLM-judge, adversarial -->
+    <polygon points="60,0 80,32 40,32" fill="#c2561a"/>
+    <polygon points="40,36 80,36 94,66 26,66" fill="#e0953c"/>
+    <polygon points="24,70 96,70 110,100 10,100" fill="#2f9e9a"/>
+    <polygon points="8,104 112,104 126,134 -6,134" fill="#2b7ca6"/>
+    <polygon points="-8,138 128,138 144,168 -24,168" fill="#14507f"/>
+  </g>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#f96702">
+    <text x="210" y="100" font-size="52" font-weight="700">Agentic</text>
+    <text x="210" y="154" font-size="52" font-weight="700">QA</text>
+  </g>
+</svg>

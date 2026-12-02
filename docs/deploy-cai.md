@@ -10,7 +10,7 @@ gates which repos it acts on. No mockups.
  ┌──────────┐  git push   ┌──────────────┐            ┌─────────────────────────┐
  │ code repo│ ──────────▶ │ agentic-qa   │ ─clone────▶│ CAI Project             │
  └──────────┘             │ (this app)   │  (project   │  └─ Application          │
-                          └──────────────┘   from git) │     cml/app_startup.sh   │
+                          └──────────────┘   from git) │ deploy/cml/app_startup.sh│
                                                         │     https://agentic-qa… │
    gated repo PR ─(pull_request webhook)───────────────▶│  ← org webhook           │
         ▲   status: agentic-qa/review  ◀────(bot token)─┤   runs pyramid, triages  │
@@ -59,8 +59,8 @@ CAI workspace → **Projects → New Project**:
   project is created as a clone.
   - Private repo over HTTPS: supply a token when prompted. Over SSH: add your CAI SSH key
     to GitHub first (Project/User Settings → SSH keys).
-- **Runtime:** choose an **ML Runtime with Python 3.11** (the app requires ≥3.11 — do not
-  pick 3.9/3.10; 3.13 is not needed and usually not offered).
+- **Runtime:** choose an **ML Runtime with Python 3.12** (the app requires ≥3.12 — do not
+  pick 3.9–3.11).
 
 ---
 
@@ -86,7 +86,7 @@ Project → **Applications → New Application**:
 | **Name** | `Agentic QA` |
 | **Subdomain** | `agentic-qa` → URL becomes `https://agentic-qa.<workspace-domain>` |
 | **Script** | `app.py` |
-| **Runtime / Kernel** | Python **3.11+** ML Runtime (3.12 is fine) |
+| **Runtime / Kernel** | Python **3.12+** ML Runtime |
 | **Resource profile** | ≥ **2 vCPU / 4 GB** (it builds venvs and runs pytest) |
 | **Enable Unauthenticated Access** | ✅ **checked** |
 | **Environment variables** | set them here (Part 6) |
@@ -96,7 +96,7 @@ Runtime's *Python* interpreter, so the entry point must be a Python file (a shel
 script won't run, and the picker only lists `.py`). `app.py` installs deps
 (idempotent; set `AGENTICQA_SKIP_PIP=1` to skip on restart) and serves the app on
 `CDSW_APP_PORT`, single-worker — a hard invariant (the event bus/engine/store are
-in-process singletons). (`cml/app_startup.sh` remains for plain-shell/non-CAI use.)
+in-process singletons). (`deploy/cml/app_startup.sh` remains for plain-shell/non-CAI use.)
 
 Click **Create**, wait for **Running**, and note the URL.
 
@@ -192,7 +192,7 @@ Then in CAI: open a **Session → Terminal** in the project, run `git pull`, and
 
 ## Gotchas to check on first deploy
 
-- **Runtime = Python 3.11.** Not 3.9/3.10 (typing/`fromisoformat` needs ≥3.11); 3.13 not required.
+- **Runtime = Python 3.12.** Not 3.9–3.11 (the app requires ≥3.12).
 - **SSE through the CAI proxy.** The live-filling pyramid streams via SSE; the app already
   sends `Cache-Control: no-cache` + `X-Accel-Buffering: no`. If the proxy still buffers,
   the run **still completes** and the dashboard catches up on refresh — but verify the live

@@ -2,7 +2,7 @@
 
 [![Author-masorg](https://img.shields.io/badge/Author-masorg-555555)](https://github.com/masorg)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](pyproject.toml)
 [![Cloudera Blueprint](https://img.shields.io/badge/Cloudera-Blueprint-f96702.svg)](METADATA.yaml)
 [![Stars](https://img.shields.io/github/stars/masorg/blueprint-agenticqa?logo=github&cacheSeconds=300)](https://github.com/masorg/blueprint-agenticqa/stargazers)
 [![Forks](https://img.shields.io/github/forks/masorg/blueprint-agenticqa?logo=github&cacheSeconds=300)](https://github.com/masorg/blueprint-agenticqa/network/members)
@@ -10,7 +10,7 @@
 Agentic QA is a testing-pyramid quality gate for pull requests. It runs as one Cloudera AI application: a pull request opens, the app selects the pyramid layers that apply, runs those tests, writes a triage report, and either auto-approves or holds the change for a person. The verdict is a fixed rule. A language model may route, classify, and draft the report. It does not approve the merge.
 
 <p align="center">
-  <img src="assets/architecture.png" alt="Agentic QA" width="450">
+  <img src="assets/logo.svg" alt="Agentic QA" width="450">
 </p>
 
 ## Table of Contents
@@ -61,7 +61,7 @@ Pull requests from people and coding agents arrive faster than a full test suite
 
 ### Local
 
-From the repository root, with Python 3.11 or newer:
+From the repository root, with Python 3.12 or newer:
 
 ```bash
 python -m venv .venv
@@ -70,9 +70,13 @@ AGENTICQA_SEED_SAMPLES=1 AGENTICQA_LLM_PROVIDER=stub \
   .venv/bin/agenticqa serve --host 127.0.0.1 --port 8000
 ```
 
+Shortcut for the same steps: `make setup`, then `make run` (dashboard on port 8000), `make test`, and `make demo`, `make demo-bug`, `make demo-agent` for the three demo targets.
+
+To run this project's own tests, install the dev extra (`.venv/bin/pip install -e '.[dev]'`) and run `.venv/bin/pytest`.
+
 Open http://127.0.0.1:8000. The dashboard loads sample runs. `stub` keeps triage on this machine. To use a real model, copy [`.env.example`](.env.example) to `.env` and set `AGENTICQA_LLM_PROVIDER` to `openai`, `mistral`, or `cloudera`.
 
-`conda env create -f environment.yml` is an alternative. It creates an `agenticqa` environment on Python 3.13. Then run the same `agenticqa serve` command with that environment's Python.
+`conda env create -f environment.yml` is an alternative. It creates an `agenticqa` environment on Python 3.12. Then run the same `agenticqa serve` command with that environment's Python.
 
 ### Cloudera AI
 
@@ -85,7 +89,7 @@ git fetch origin
 git checkout -f -t origin/main
 ```
 
-Use a fine-grained personal access token with Contents read as the Git password. Then create an Application with script `app.py`, Python 3.11 or newer, and the variables in Part 6 of the deploy guide.
+Use a fine-grained personal access token with Contents read as the Git password. Then create an Application with script `app.py`, Python 3.12 or newer, and the variables in Part 6 of the deploy guide.
 
 ## Architecture / Software Components
 
@@ -115,20 +119,24 @@ A pull request arrives over a GitHub webhook. The app checks out the change, sel
 | Path | Description |
 | --- | --- |
 | `METADATA.yaml` | Catalog metadata for the Cloudera blueprint website |
-| `assets/` | Architecture diagram |
+| `assets/` | Logo and architecture diagram |
+| `deploy/` | Deployment configs |
+| `deploy/cml/` | Shell entry point for a non-CAI process that must bind `CDSW_APP_PORT` |
+| `deploy/github-integration/` | Per-repository GitHub Actions templates, for private or VPC deploys |
+| `deploy/sandbox/` | Dockerfile for the throwaway container the field study runs third-party tests in |
+| `Makefile` | Local shortcuts: setup, run, test, demos |
+| `CLAUDE.md`, `.cursor/rules/` | Repository rules for AI assistants (git identity, Python version) |
 | `app.py` | Cloudera AI application entry point. Select this as the Application script. |
-| `cml/` | Shell entry point for a non-CAI process that must bind `CDSW_APP_PORT` |
 | `src/agenticqa/` | Application package: API, orchestrator, runners, GitHub, dashboard |
 | `demo/` | Systems under test used by the local demo and evaluation corpus |
-| `github-integration/` | Per-repository GitHub Actions templates, for private or VPC deploys |
 | `docs/` | Deploy guide, webhook setup, demo script, and the paper |
 | `tests/` | Tests for Agentic QA itself |
 | `eval/` | Evaluation reports |
 
 ## Prerequisites
 
-- Python 3.11 or newer for a local run. On Cloudera AI, an ML Runtime with Python 3.11 or newer (3.12 is fine).
-- Git, and access to this private repository (`https://github.com/masorg/agentic-qa`).
+- Python 3.12 or newer for a local run. On Cloudera AI, an ML Runtime with Python 3.12 or newer.
+- Git, and access to this repository (`https://github.com/masorg/blueprint-agenticqa`).
 - For a live GitHub gate: a bot token or GitHub App, an organization webhook secret, and workspace egress to `github.com` and `api.github.com`.
 - For model-written triage: an OpenAI key, a Mistral key, or a Cloudera AI Inference endpoint. Omit all three to use the stub.
 - For the webhook to reach a Cloudera AI application: an admin must allow unauthenticated applications, and this application must enable unauthenticated access. Requests are still checked with the webhook HMAC and a GitHub write-access check on approval.
@@ -137,9 +145,9 @@ A pull request arrives over a GitHub webhook. The app checks out the change, sel
 
 | Deployment | Minimum |
 | --- | --- |
-| Local demo | A laptop with Python 3.11+, about 2 GB free RAM for the app and one pytest run |
-| Cloudera AI application | 2 vCPU / 4 GB. The deploy guide uses this floor because the app builds virtualenvs and runs pytest. |
-| Reference workspace used in evaluation | 16 vCPU / 16 GB on an AWS-hosted Cloudera AI workspace |
+| Launchable / demo (local) | A laptop with Python 3.12+, about 2 GB free RAM for the app and one pytest run. No GPU. |
+| Launchable / demo (Cloudera AI application) | 2 vCPU / 4 GB, no GPU. The deploy guide uses this floor because the app builds virtualenvs and runs pytest. |
+| Production / enterprise | 16 vCPU / 16 GB, no GPU. This is the AWS-hosted Cloudera AI workspace used in evaluation. The app runs one worker, so size for the pytest runs of concurrent pull requests and for disk to hold per-run virtualenvs and checkouts. Model calls go to an external provider or a Cloudera AI Inference endpoint, so no GPU is needed in the app's workspace. |
 
 ## Documentation
 

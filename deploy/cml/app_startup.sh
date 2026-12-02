@@ -8,7 +8,7 @@
 # CAI Application form (Set Environment Variables). See docs/deploy-cai.md.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 pip install -e . >/dev/null 2>&1 || pip install -r requirements.txt
 

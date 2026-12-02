@@ -1,0 +1,7 @@
+---
+description: Python version, local commands, and blueprint standard
+alwaysApply: true
+---
+
+- Python 3.12 or newer. Local: `make setup`, `make run`, `make test`.
+- Follow https://github.com/cloudera-applied-ai/Cloudera-Blueprints-Standard for README sections and `METADATA.yaml` fields. Keep deployment configs under `deploy/`.

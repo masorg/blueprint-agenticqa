@@ -20,7 +20,7 @@ own CI result for the same commit, which is the evidence the paper needs.
 1. Choose Python repositories with pytest suites whose maintainers agree to take part.
 2. Install the GitHub App on those repositories with read access to contents, pull requests, checks and
    statuses. Shadow mode needs no write access; advisory mode needs commit-status write.
-3. Deploy the app on Cloudera AI with the settings above (`cml/` has the application definition).
+3. Deploy the app on Cloudera AI with the settings above (`deploy/cml/` has the application definition).
 4. Leave it running. The log records the verdict, the selection, the layers and the timings, never code.
 5. Run `agenticqa shadow-compare --log <path>` with a token that can read checks, and commit the report.
 

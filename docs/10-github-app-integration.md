@@ -12,7 +12,7 @@ back with a short-lived per-installation token.
 
 This is the github.com + publicly-reachable-app path. For private/VPC deploys or
 where neither an App nor an org webhook can be added, use the per-repo Actions
-fallback in [`github-integration/`](../github-integration/README.md) instead.
+fallback in [`deploy/github-integration/`](../deploy/github-integration/README.md) instead.
 
 ## How it flows
 

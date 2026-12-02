@@ -9,7 +9,7 @@ Add **one webhook at the org level** (Pull requests + Issue comments) and a
 **bot token** with repo read+write. Every PR in every repo — current and future
 — fires a central webhook; the app fetches the diff itself and reports back with
 the token. **The gated repos need zero files.** Full setup:
-[`docs/11-org-webhook-integration.md`](../docs/11-org-webhook-integration.md).
+[`docs/11-org-webhook-integration.md`](../../docs/11-org-webhook-integration.md).
 
 Requires: the app reachable **inbound** from GitHub (public HTTPS for github.com,
 or same-network for GHES) + org-admin to add the webhook and grant the bot.
@@ -19,7 +19,7 @@ or same-network for GHES) + org-admin to add the webhook and grant the bot.
 Same inbound contract, but auth is a scoped, auto-expiring **per-installation
 token** instead of a long-lived PAT — the strongest security posture. Install one
 App on the org; **the gated repos need zero files.** Full setup:
-[`docs/10-github-app-integration.md`](../docs/10-github-app-integration.md).
+[`docs/10-github-app-integration.md`](../../docs/10-github-app-integration.md).
 
 ## ③ Per-repo Actions (fallback in `workflows/`)
 

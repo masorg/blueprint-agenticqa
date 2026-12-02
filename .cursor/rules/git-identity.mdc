@@ -1,0 +1,10 @@
+---
+description: Git identity for commits and pushes in this repo
+alwaysApply: true
+---
+
+- Always commit and push as the GitHub user `masorg`.
+  - `user.name` = `masorg`
+  - `user.email` = `masorg@users.noreply.github.com`
+- Before the first commit in a clone, set both repo-locally with `git config user.name` / `git config user.email`, and check them before committing.
+- Remote: `https://github.com/masorg/blueprint-agenticqa.git`. Do not commit as any other identity.

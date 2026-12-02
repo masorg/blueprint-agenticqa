@@ -14,7 +14,7 @@ enterprise with several orgs repeats this per org (scriptable via the API).
 For the per-installation-token, no-long-lived-PAT alternative, see the
 [GitHub App path](10-github-app-integration.md). For private/VPC deploys that
 can't receive an inbound webhook, see the
-[per-repo Actions fallback](../github-integration/README.md).
+[per-repo Actions fallback](../deploy/github-integration/README.md).
 
 ## How it flows
 

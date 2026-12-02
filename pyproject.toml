@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "agenticqa"
 version = "0.1.0"
 description = "Agentic QA — a testing-pyramid QA app that runs as a Cloudera CML/CAI Analytical Application"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
@@ -37,4 +37,4 @@ asyncio_mode = "auto"
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
