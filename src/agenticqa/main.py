@@ -68,16 +68,21 @@ def llm_meta(settings, *, active: bool) -> dict:
     provider = (settings.llm_provider or "stub").lower()
     presets = {
         "openai": ("OpenAI", settings.openai_model, settings.openai_base_url),
-        "cloudera": ("Cloudera AI", settings.cloudera_model or settings.openai_model, settings.cloudera_ai_endpoint),
+        "cloudera": ("Cloudera AI Inference", settings.cloudera_model or settings.openai_model, settings.cloudera_ai_endpoint),
         "anthropic": ("Anthropic", settings.anthropic_model, ""),
         "bedrock": ("Amazon Bedrock", "", ""),
     }
     label, model, base = presets.get(provider, ("Heuristic", "", ""))
-    return {
+    meta = {
         "provider": provider, "label": label,
         "model": model if active else None,
         "base_url": base, "mode": "model" if active else "heuristic",
     }
+    if active and provider == "cloudera":
+        from .llm.factory import cloudera_auth
+
+        meta["auth"] = cloudera_auth(settings).source
+    return meta
 
 
 @asynccontextmanager

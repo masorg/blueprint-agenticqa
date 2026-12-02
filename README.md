@@ -54,7 +54,7 @@ Pull requests from people and coding agents arrive faster than a full test suite
 - GitHub-native gate. One organization webhook covers current and future repositories. The app posts the `agentic-qa/review` status, and a reviewer with write access comments `/approve` or `/reject`.
 - Connect GitHub from the dashboard. A bot token or a GitHub App, the webhook secret, the org allowlist, and the repos to review are set in a form and applied live, with a connection test. Settings are held in memory; env vars make them durable.
 - Runs without a model key. Routing, classification, and triage fall back to heuristics. GitHub statuses are skipped, and logged, when no token is set.
-- Cloudera AI application. One Python process, bound to `CDSW_APP_PORT`, with optional calls to Cloudera AI Inference.
+- Cloudera AI application. One Python process, bound to `CDSW_APP_PORT`, with optional calls to Cloudera AI Inference. Inside a Cloudera AI workspace the app authenticates to an inference endpoint with the workspace's own access token, so no API key is needed, and the model picker lists what the endpoint serves.
 
 ## Quickstart
 
@@ -105,7 +105,7 @@ A pull request arrives over a GitHub webhook. The app checks out the change, sel
 | FastAPI app (`src/agenticqa`) | Dashboard, webhook API, run engine. One worker, because the event bus and store are in-process. |
 | Pytest runner | Discovers and runs unit, property, adversarial, trajectory, and LLM-as-judge tests. |
 | Executor | Per-run virtualenv. On Cloudera AI it clears inherited `PIP_USER` so installs inside the venv succeed. |
-| LLM client | OpenAI, Mistral, or Cloudera AI Inference. Unused when `AGENTICQA_LLM_PROVIDER=stub`. |
+| LLM client | Cloudera AI Inference, OpenAI, or Mistral, all over the OpenAI protocol. For Cloudera AI Inference it re-reads the workspace access token on every request and accepts the endpoint URL as pasted. Unused when `AGENTICQA_LLM_PROVIDER=stub`. |
 | GitHub integration | Organization webhook plus a bot token, or a GitHub App. Allowlists limit which orgs the app acts on. |
 | Demo systems | `demo/inventory-orders-api` (plain service) and `demo/support-assistant` (agent). |
 
@@ -139,7 +139,7 @@ A pull request arrives over a GitHub webhook. The app checks out the change, sel
 - Python 3.12 or newer for a local run. On Cloudera AI, an ML Runtime with Python 3.12 or newer.
 - Git, and access to this repository (`https://github.com/masorg/blueprint-agenticqa`).
 - For a live GitHub gate: a bot token or GitHub App, an organization webhook secret, and workspace egress to `github.com` and `api.github.com`.
-- For model-written triage: an OpenAI key, a Mistral key, or a Cloudera AI Inference endpoint. Omit all three to use the stub.
+- For model-written triage: a Cloudera AI Inference endpoint and its model id (no key needed inside a Cloudera AI workspace; elsewhere an API key), or an OpenAI or Mistral key. Omit all of them to use the stub.
 - For the webhook to reach a Cloudera AI application: an admin must allow unauthenticated applications, and this application must enable unauthenticated access. Requests are still checked with the webhook HMAC and a GitHub write-access check on approval.
 
 ## Hardware Requirements

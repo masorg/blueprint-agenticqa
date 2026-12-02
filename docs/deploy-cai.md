@@ -149,11 +149,13 @@ AGENTICQA_SEED_SAMPLES=0
 # Optional — model-written triage (else deterministic heuristics)
 AGENTICQA_LLM_PROVIDER=openai
 AGENTICQA_OPENAI_API_KEY=<key>
-# or Cloudera AI Inference (OpenAI-compatible):
+# or Cloudera AI Inference (OpenAI-compatible, runs inside Cloudera):
 # AGENTICQA_LLM_PROVIDER=cloudera
-# AGENTICQA_CLOUDERA_AI_ENDPOINT=https://<inference-endpoint>/v1
-# AGENTICQA_CLOUDERA_AI_API_KEY=<key>
-# AGENTICQA_CLOUDERA_MODEL=<model-name>
+# AGENTICQA_CLOUDERA_AI_ENDPOINT=https://<domain>/namespaces/serving-default/endpoints/<name>/v1/chat/completions
+# AGENTICQA_CLOUDERA_MODEL=<model id from the endpoint page>
+# No API key needed: the app uses the workspace's rotating access token (AGENTICQA_CLOUDERA_AI_TOKEN_PATH,
+# default /tmp/jwt), re-read on every request. Set AGENTICQA_CLOUDERA_AI_API_KEY to use a static token instead.
+# AGENTICQA_CLOUDERA_AI_CA_BUNDLE=/path/to/ca.pem      # only for a private CA
 ```
 
 On boot the app logs `GitHub integration enabled (mode=pat, …)`. If token/secret are

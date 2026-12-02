@@ -41,6 +41,12 @@ function app() {
     llmSaving: false,
     llmForm: { provider: "openai", model: "", base_url: "", api_key: "" },
     llmVendors: [],
+    llmLocked: false,
+    llmWorkspaceToken: false,
+    llmModels: [],
+    llmProbe: null,
+    llmDiscovering: false,
+    llmLoaded: null,   // what the server has now, to restore if the user flips back to the same vendor
     // Connect GitHub modal. Secret fields are write-only: the server only says whether one is set.
     ghModal: false,
     ghSaving: false,
@@ -146,31 +152,69 @@ function app() {
 
     // ---- model config ----
     async openLlmModal() {
+      this.llmModels = []; this.llmProbe = null;
+      try { this.ghAdminKey = sessionStorage.getItem("aqa-admin-key") || ""; } catch (_) {}
       try {
         const c = await (await fetch("/api/v1/config/llm")).json();
         this.llmVendors = c.vendors || [];
+        this.llmLocked = !!c.locked;
+        this.llmWorkspaceToken = !!c.workspace_token;
         this.llmForm = {
           provider: c.current.provider === "stub" ? "openai" : (c.current.provider || "openai"),
           model: c.current.model || "",
           base_url: c.current.base_url || "",
           api_key: "",
         };
+        this.llmLoaded = { ...this.llmForm };
       } catch (_) {}
       this.llmModal = true;
     },
+    onVendorChange() {
+      // A model name or endpoint from another vendor is wrong here; keep them only for the vendor in use.
+      this.llmModels = []; this.llmProbe = null;
+      const same = this.llmLoaded && this.llmLoaded.provider === this.llmForm.provider;
+      this.llmForm = same ? { ...this.llmLoaded } : { provider: this.llmForm.provider, model: "", base_url: "", api_key: "" };
+    },
+    get llmVendor() { return this.llmVendors.find((x) => x.id === this.llmForm.provider) || {}; },
     vendorHint(kind) {
-      const v = this.llmVendors.find((x) => x.id === this.llmForm.provider);
-      return v ? (kind === "endpoint" ? v.endpoint_hint : v.model_hint) : "";
+      const v = this.llmVendor;
+      return kind === "endpoint" ? (v.endpoint_hint || "") : (v.model_hint || "");
+    },
+    _llmHeaders() {
+      const h = { "Content-Type": "application/json" };
+      if (this.ghAdminKey) h["X-API-Key"] = this.ghAdminKey;
+      return h;
+    },
+    async _llmCall(path, body) {
+      try { sessionStorage.setItem("aqa-admin-key", this.ghAdminKey); } catch (_) {}
+      const res = await fetch("/api/v1/config/llm" + path, {
+        method: "POST", headers: this._llmHeaders(), body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) throw new Error("The admin API key is missing or wrong.");
+      if (!res.ok) throw new Error(data.detail || "failed");
+      return data;
+    },
+    async discoverModels() {
+      this.llmDiscovering = true; this.llmProbe = null;
+      try {
+        const d = await this._llmCall("/models", { base_url: this.llmForm.base_url, api_key: this.llmForm.api_key });
+        this.llmModels = d.models || [];
+        if (d.ok && !this.llmForm.model && this.llmModels.length) this.llmForm.model = this.llmModels[0];
+        this.llmProbe = {
+          ok: d.ok,
+          text: d.ok ? `${this.llmModels.length} model(s) found using ${d.auth === "workspace_token" ? "this workspace's token" : "the API key"}.` : d.detail,
+        };
+      } catch (e) {
+        this.llmProbe = { ok: false, text: e.message };
+      } finally {
+        this.llmDiscovering = false;
+      }
     },
     async saveLlm() {
       this.llmSaving = true;
       try {
-        const res = await fetch("/api/v1/config/llm", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(this.llmForm),
-        });
-        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.detail || "failed"); }
+        await this._llmCall("", this.llmForm);
         await this.loadMeta();
         this.llmModal = false;
       } catch (e) {

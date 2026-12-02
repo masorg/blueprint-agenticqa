@@ -1,7 +1,7 @@
 """OpenAI-backed LLMClient.
 
 Primary provider, and also the Cloudera AI Inference path (OpenAI-compatible) -
-just set `base_url`. Structured calls prefer native structured outputs
+set `base_url`, and pass an `http_client` carrying the workspace token auth (see `cloudera.py`). Structured calls prefer native structured outputs
 (`chat.completions.parse` with a pydantic schema, guaranteed adherence); if the
 endpoint doesn't support them (some compatible servers only do JSON mode), it
 falls back to JSON mode plus pydantic validation with one corrective retry. The
@@ -46,6 +46,7 @@ class OpenAIClient:
         timeout: float = 40.0,
         max_retries: int = 1,
         transport_retries: int = 4,
+        http_client=None,
     ) -> None:
         # The SDK retries 429/5xx/connection errors with exponential backoff (and
         # honors Retry-After). Without it a rate limit surfaces as an LLMError, the
@@ -54,6 +55,9 @@ class OpenAIClient:
         kwargs: dict = {"api_key": api_key, "timeout": timeout, "max_retries": transport_retries}
         if base_url:
             kwargs["base_url"] = base_url
+        if http_client is not None:
+            # e.g. Cloudera AI Inference: per-request auth from a rotating token + a private CA bundle.
+            kwargs["http_client"] = http_client
         self._client = OpenAI(**kwargs)
         self._model = model
         self._max_retries = max_retries

@@ -53,9 +53,15 @@ class Settings(BaseSettings):
 
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-5"
+    # Cloudera AI Inference. The endpoint may be pasted as shown on the endpoint page
+    # (".../v1/chat/completions"); it is normalized to the ".../v1" base. Auth is the API key when
+    # set, else the workspace access token in `cloudera_ai_token_path` (re-read on every request, so
+    # a rotated token is picked up). `cloudera_ai_ca_bundle` is a PEM path for a private CA.
     cloudera_ai_endpoint: str = ""
     cloudera_ai_api_key: str = ""
     cloudera_model: str = ""
+    cloudera_ai_token_path: str = "/tmp/jwt"
+    cloudera_ai_ca_bundle: str = ""
 
     # Shared LLM client tuning. timeout is per request (seconds); max_retries is
     # the number of corrective retries on the JSON-mode structured-output path.

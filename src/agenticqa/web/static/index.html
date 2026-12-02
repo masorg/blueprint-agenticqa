@@ -346,29 +346,51 @@
           <button class="icon-btn" @click="llmModal = false" x-html="icons.close"></button>
         </div>
         <p class="modal-note">
-          The LLM behind routing, classification and triage. <b>OpenAI</b> and <b>Cloudera AI Inference</b>
-          work over the OpenAI protocol; <b>Anthropic</b> / <b>Bedrock</b> need an OpenAI-compatible endpoint.
-          The key is held in memory only - for durable config use the <code>AGENTICQA_*</code> env vars.
+          The LLM behind routing, classification and triage. <b>Cloudera AI Inference</b> runs your models inside
+          Cloudera and needs no API key in a Cloudera AI workspace; <b>OpenAI</b> works directly;
+          <b>Anthropic</b> / <b>Bedrock</b> need an OpenAI-compatible endpoint.
+          Keys are held in memory only - for durable config use the <code>AGENTICQA_*</code> env vars.
         </p>
         <div class="field">
           <label>Vendor</label>
-          <select class="input" x-model="llmForm.provider">
+          <select class="input" x-model="llmForm.provider" @change="onVendorChange()">
             <template x-for="v in llmVendors" :key="v.id"><option :value="v.id" x-text="v.label"></option></template>
           </select>
+        </div>
+        <div class="gh-banner warn" x-show="llmForm.provider === 'cloudera' && !llmLocked && !llmForm.api_key">
+          Without an API key, Cloudera AI Inference uses this workspace's access token, and that is only released
+          to an admin. Set <code>AGENTICQA_APP_API_KEY</code>, or paste an API key below.
+        </div>
+        <div class="field" x-show="llmLocked">
+          <label>Admin API key <span class="fhint">the value of AGENTICQA_APP_API_KEY</span></label>
+          <input class="input" type="password" x-model="ghAdminKey" placeholder="X-API-Key" autocomplete="off" />
         </div>
         <template x-if="llmForm.provider !== 'stub'">
           <div>
             <div class="field">
               <label>Endpoint <span class="fhint" x-text="vendorHint('endpoint')"></span></label>
               <input class="input" type="text" x-model="llmForm.base_url" :placeholder="vendorHint('endpoint')" />
+              <p class="fhint gh-help" x-show="llmForm.provider === 'cloudera'">
+                Paste the URL from the Cloudera AI Inference endpoint page. A trailing <code>/chat/completions</code> is removed and <code>/v1</code> added.
+              </p>
+            </div>
+            <div class="field">
+              <label>API key
+                <span class="fhint" x-show="llmVendor.key_optional" x-text="llmVendor.key_hint + (llmWorkspaceToken ? ' (found)' : ' (none found here)')"></span>
+                <span class="fhint" x-show="!llmVendor.key_optional">held in memory only</span>
+              </label>
+              <input class="input" type="password" x-model="llmForm.api_key" :placeholder="llmVendor.key_optional ? 'optional' : 'paste key'" autocomplete="off" />
             </div>
             <div class="field">
               <label>Model</label>
-              <input class="input" type="text" x-model="llmForm.model" :placeholder="vendorHint('model')" />
-            </div>
-            <div class="field">
-              <label>API key <span class="fhint">held in memory only</span></label>
-              <input class="input" type="password" x-model="llmForm.api_key" placeholder="paste key" autocomplete="off" />
+              <div class="gh-copy">
+                <input class="input" type="text" list="llm-models" x-model="llmForm.model" :placeholder="vendorHint('model')" />
+                <button class="btn" x-show="llmVendor.discover" @click="discoverModels()" :disabled="llmDiscovering || !llmForm.base_url">
+                  <span x-text="llmDiscovering ? 'Looking…' : 'Discover models'"></span>
+                </button>
+              </div>
+              <datalist id="llm-models"><template x-for="m in llmModels" :key="m"><option :value="m"></option></template></datalist>
+              <p class="fhint gh-help" x-show="llmProbe" :style="llmProbe && !llmProbe.ok ? 'color: var(--bad)' : 'color: var(--ok)'" x-text="llmProbe ? llmProbe.text : ''"></p>
             </div>
           </div>
         </template>
